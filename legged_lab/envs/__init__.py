@@ -32,6 +32,12 @@ from legged_lab.envs.tienkung.walk_with_sensor_cfg import (
     TienKungWalkWithSensorAgentCfg,
     TienKungWalkWithSensorFlatEnvCfg,
 )
+
+from legged_lab.envs.sbt.sbt_env import SbtEnv
+from legged_lab.envs.sbt.walk_cfg import (
+    SBTWalkAgentCfg,
+    SBTWalkFlatEnvCfg,
+)
 from legged_lab.utils.task_registry import task_registry
 
 task_registry.register("walk", TienKungEnv, TienKungWalkFlatEnvCfg(), TienKungWalkAgentCfg())
@@ -42,3 +48,4 @@ task_registry.register(
 task_registry.register(
     "run_with_sensor", TienKungEnv, TienKungRunWithSensorFlatEnvCfg(), TienKungRunWithSensorAgentCfg()
 )
+task_registry.register("sbt_walk", SbtEnv, SBTWalkFlatEnvCfg(),SBTWalkAgentCfg())

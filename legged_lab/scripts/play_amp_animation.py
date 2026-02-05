@@ -56,7 +56,7 @@ def play_amp_animation():
     env_cfg, agent_cfg = task_registry.get_cfgs(env_class_name)
 
     env_cfg.noise.add_noise = False
-    env_cfg.domain_rand.events.push_robot = None
+    #env_cfg.domain_rand.events.push_robot = None
     env_cfg.scene.num_envs = 1
     env_cfg.scene.env_spacing = 2.5
     env_cfg.scene.terrain_generator = None

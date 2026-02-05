@@ -374,6 +374,25 @@ class AmpOnPolicyRunner:
                     self.writer.add_scalar("Episode/" + key, value, locs["it"])
                     ep_string += f"""{f'Mean episode {key}:':>{pad}} {value:.4f}\n"""
 
+            # ===================== [FIX: LOG Metrics/error_vel_xy & yaw] =====================
+            def _log_metric_if_present(metric_key: str, tb_tag: str):
+                mt = torch.tensor([], device=self.device)
+                for _ep in locs["ep_infos"]:
+                    if metric_key not in _ep:
+                        continue
+                    v = _ep[metric_key]
+                    if not isinstance(v, torch.Tensor):
+                        v = torch.tensor([v], device=self.device, dtype=torch.float32)
+                    if v.ndim == 0:
+                        v = v.unsqueeze(0)
+                    mt = torch.cat((mt, v.to(self.device)))
+                if mt.numel() > 0:
+                    self.writer.add_scalar(tb_tag, mt.mean().item(), locs["it"])
+
+            _log_metric_if_present("error_vel_xy", "Metrics/error_vel_xy")
+            _log_metric_if_present("error_vel_yaw", "Metrics/error_vel_yaw")
+            # =================== [END FIX: LOG Metrics/error_vel_xy & yaw] ===================
+
         mean_std = self.alg.policy.action_std.mean()
         fps = int(collection_size / (locs["collection_time"] + locs["learn_time"]))
 

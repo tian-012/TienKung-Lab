@@ -50,6 +50,32 @@ def track_ang_vel_z_world_exp(
     return torch.exp(-ang_vel_error / std**2)
 
 
+def low_speed(env: BaseEnv | TienKungEnv, asset_cfg: SceneEntityCfg = SceneEntityCfg("robot")) -> torch.Tensor:
+    asset: Articulation = env.scene[asset_cfg.name]
+    root_lin = asset.data.root_lin_vel_b[:, :3]
+    absolute_speed = torch.abs(root_lin[:, 0])
+    absolute_command = torch.abs(env.command_generator.command[:, 0])
+
+    speed_too_low = absolute_speed < 0.8 * absolute_command  # 速度太低
+    speed_too_high = absolute_speed > 1.2 * absolute_command  # 速度太高
+    speed_desired = ~(speed_too_low | speed_too_high)
+
+    sign_mismatch = torch.sign(root_lin[:, 0]) != torch.sign(env.command_generator.command[:, 0])  # 符号不匹配
+
+    reward = torch.zeros_like(root_lin[:, 0])  # 初始化奖励张量
+
+    # Assign rewards based on conditions
+    # Speed too low
+    reward[speed_too_low] = -1.0  # 太低奖励-1
+    # Speed too high
+    reward[speed_too_high] = -0.1  # 太高奖励0
+    # Speed within desired range
+    reward[speed_desired] = 1.2  # 合适奖励1.2
+    # Sign mismatch has the highest priority
+    reward[sign_mismatch] = -2.0  # 符号不匹配奖励-2
+
+    return reward * (env.command_generator.command[:, 0].abs() > 0.2)
+
 def lin_vel_z_l2(env: BaseEnv | TienKungEnv, asset_cfg: SceneEntityCfg = SceneEntityCfg("robot")) -> torch.Tensor:
     asset: Articulation = env.scene[asset_cfg.name]
     return torch.square(asset.data.root_lin_vel_b[:, 2])
